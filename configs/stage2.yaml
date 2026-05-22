@@ -1,0 +1,49 @@
+defaults:
+  - _self_
+
+hydra:
+  run:
+    dir: outputs/stage2_${now:%Y-%m-%d}_${now:%H-%M-%S}
+
+paths:
+  train_data: "/home/neurouser/miRTarDL/data/processed/mirTarWeak_TargetScan/train.csv"       # Твои 400к пар
+  val_data: "/home/neurouser/miRTarDL/data/processed/mirTarWeak_TargetScan/val.csv"           # Твои 50к пар валидации
+  tokenizer_dir: "outputs/pretrain_2026-05-21_13-20-19/checkpoint-16000"      # Токенизатор со Ступени 1
+  pretrained_encoder: "outputs/pretrain_2026-05-21_13-20-19/checkpoint-16000" # Веса энкодера
+  output_dir: "./checkpoints"
+
+model:
+  hidden_size: 512
+  num_heads: 8
+  dropout: 0.15
+  num_decoder_layers: 6
+
+training:
+  num_workers: 8
+  patience: 4
+  learning_rate: 5e-5
+  keep_in_memory: false
+
+optimizer:
+  _target_: torch.optim.AdamW
+  weight_decay: 0.005
+
+scheduler:
+  _target_: transformers.get_cosine_schedule_with_warmup
+  num_warmup_steps: 2000
+
+training_args:
+  per_device_train_batch_size: 64
+  per_device_eval_batch_size: 128
+  num_train_epochs: 20
+  bf16: true
+  eval_strategy: "steps"
+  eval_steps: 1500
+  save_strategy: "steps"
+  save_steps: 1500
+  logging_steps: 100
+  load_best_model_at_end: true
+  metric_for_best_model: "f1"
+  remove_unused_columns: false
+  report_to: "wandb"
+  run_name: "finetune_model"

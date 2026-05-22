@@ -1,0 +1,23 @@
+data/*
+*.pyc
+.venv/
+__pycache__/
+.vscode/
+.idea/
+outputs/
+multirun/
+wandb/
+.ipynb_checkpoints/
+best_model/
+checkpoints/
+/models/
+
+# Models and data
+*.pth
+*.pt
+*.ckpt
+*.csv
+*.log
+
+# OS generated files
+.DS_Store
